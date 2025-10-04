@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Block Rain | Ncox Studio — Tabela Completa</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  /* ===== Reset / Base ===== */
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family: "Orbitron", monospace;
+    background:#0b0b0c;
+    color:#fff;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    text-align:center;
+    padding:28px;
+  }
+
+  h1{
+    margin:6px 0 18px 0;
+    font-size:36px;
+    color:#00f0e0;
+    text-shadow:0 0 12px rgba(0,240,224,0.25), 0 0 30px rgba(0,150,255,0.12);
+  }
+
+  /* ===== Button row ===== */
+  .button-row{
+    display:flex;
+    justify-content:center;
+    gap:22px;
+    flex-wrap:wrap;
+    margin-bottom:18px;
+  }
+  .big-btn{
+    width:180px;
+    height:180px;
+    border-radius:18px;
+    background:linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+    border:1px solid rgba(255,255,255,0.04);
+    box-shadow:0 8px 30px rgba(0,200,255,0.06), 0 0 14px rgba(0,200,255,0.06);
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    cursor:pointer;
+    transition:transform .18s ease, box-shadow .18s ease;
+  }
+  .big-btn:hover{
+    transform:translateY(-6px) scale(1.03);
+    box-shadow:0 14px 40px rgba(0,200,255,0.15), 0 0 40px rgba(0,200,255,0.12);
+  }
+  .big-btn .emoji{font-size:52px; line-height:1}
+  .big-btn .label{margin-top:8px; font-size:18px; color:#001; font-weight:700}
+
+  /* ===== clocks ===== */
+  .clocks{
+    display:flex;
+    gap:18px;
+    justify-content:center;
+    margin-top:18px;
+    margin-bottom:22px;
+    flex-wrap:wrap;
+  }
+  .clock{
+    background:rgba(255,255,255,0.18);
+    color:#000;
+    padding:12px 18px;
+    border-radius:12px;
+    min-width:150px;
+    font-weight:700;
+    box-shadow:0 8px 20px rgba(0,200,255,0.06);
+  }
+
+  /* ===== block list area (azul bebê) ===== */
+  #blockArea{
+    display:none;
+    max-width:1200px;
+    margin:20px auto;
+    background:#a2d5f2; /* azul bebê solicitado */
+    padding:22px;
+    border-radius:14px;
+    box-shadow:0 12px 40px rgba(0,150,255,0.12), inset 0 -6px 30px rgba(0,0,0,0.02);
+    text-align:left;
+  }
+
+  /* grid/quadro style: cards por raridade */
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+    gap:14px;
+  }
+
+  .card{
+    border-radius:12px;
+    padding:12px;
+    box-shadow:0 6px 18px rgba(0,0,0,0.08);
+    min-height:120px;
+  }
+
+  .card h3{
+    margin:0 0 8px 0;
+    font-size:18px;
+    text-align:center;
+  }
+
+  .item{
+    font-size:15px;
+    margin:6px 2px;
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    align-items:center;
+  }
+
+  .item .left{flex:1; color:#031;}
+  .item .right{white-space:nowrap; font-weight:800; display:flex; gap:10px; align-items:center}
+
+  .val { color:#a57b00; font-weight:900 } /* fallback */
+  .yellow { color:#b38f00; font-weight:900 } /* per-second color (yellow-like) */
+  .green { color:#1a7f3a; font-weight:900 } /* price color (green-like) */
+
+  /* raridade cores (cards) - mesclar com branco conforme pedido */
+  .Commun{ background:linear-gradient(90deg,#f5f5f5,#ffffff); color:#000 }
+  .Uncommun{ background:linear-gradient(90deg,#cfffdf,#ffffff); color:#000 }
+  .Rare{ background:linear-gradient(90deg,#bfe6ff,#ffffff); color:#000 }
+  .Epic{ background:linear-gradient(90deg,#f3c8ff,#ffffff); color:#000 }
+  .Legendary{ background:linear-gradient(90deg,#ffd9b8,#ffffff); color:#000 }
+  .Mythic{ background:linear-gradient(90deg,#ffbdbd,#ffffff); color:#000 }
+  .Blocky{ background:linear-gradient(90deg,#00173f,#000015); color:#fff }
+  .Secret{ background:#000000; color:#fff }
+  .Admin{ background:linear-gradient(90deg,#ff0000,#000000); color:#fff }
+
+  /* legenda no topo do quadro */
+  #blockArea .title{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    margin-bottom:12px;
+  }
+  #blockArea .title h2{margin:0; color:#002; font-size:20px}
+  #blockArea .legend{font-size:13px; color:#044}
+
+  /* botão fechar dentro do quadro */
+  .close-quad{
+    display:inline-block;
+    padding:8px 12px;
+    background:linear-gradient(90deg,#ff7777,#ff3333);
+    color:#000;
+    font-weight:800;
+    border-radius:8px;
+    cursor:pointer;
+    margin-left:8px;
+  }
+
+  /* responsividade */
+  @media (max-width:700px){
+    .big-btn{width:140px;height:140px}
+    .big-btn .emoji{font-size:42px}
+  }
+
+  /* extra visual */
+  small.note{display:block;margin-top:10px;color:rgba(0,0,0,0.6);font-weight:700}
+</style>
+</head>
+<body>
+
+  <h1>BLOCK RAIN — Tabela Completa</h1>
+
+  <!-- Botões: cada um abre nova aba com conteúdo estilizado (exceto Blocos que mostra quadro no mesmo site) -->
+  <div class="button-row" role="navigation" aria-label="Categorias">
+    <div class="big-btn" onclick="openNewTab('block')">
+      <div class="emoji">🎮</div>
+      <div class="label">Block Rain</div>
+    </div>
+
+    <div class="big-btn" onclick="openNewTab('ncox')">
+      <div class="emoji">🏗️</div>
+      <div class="label">Ncox Studio</div>
+    </div>
+
+    <div class="big-btn" onclick="openNewTab('discord')">
+      <div class="emoji">💬</div>
+      <div class="label">Discord</div>
+    </div>
+
+    <div class="big-btn" onclick="toggleBlockArea()">
+      <div class="emoji">📦</div>
+      <div class="label">Blocos</div>
+    </div>
+  </div>
+
+  <!-- Relógios abaixo dos botões -->
+  <div class="clocks" aria-live="polite">
+    <div class="clock" id="clock-br">🇧🇷 Brasília — --:--:--</div>
+    <div class="clock" id="clock-us">🇺🇸 EUA (New York) — --:--:--</div>
+    <div class="clock" id="clock-pt">🇵🇹 Portugal (Lisboa) — --:--:--</div>
+  </div>
+
+  <!-- QUADRO AZUL BEBÊ COM TODAS AS RARIDADES E ITENS (oculto até abrir) -->
+  <section id="blockArea" aria-hidden="true" role="region" aria-label="Lista de blocos completa">
+    <div class="title">
+      <h2>📋 Lista completa de blocos — todas as raridades</h2>
+      <div>
+        <button class="close-quad" onclick="toggleBlockArea()">FECHAR</button>
+      </div>
+    </div>
+    <p class="legend"><strong>Formato:</strong> <span style="color:#c49b00;font-weight:900">$ X/s</span> = rendimento por segundo (amarelo) — <span style="color:#177b3a;font-weight:900">CUSTA $ Y</span> = preço de compra (verde). As cores que aparecem primeiro foram mescladas com branco conforme pedido.</p>
+
+    <div class="grid" id="gridCards">
+
+      <!-- COMMUN -->
+      <article class="card Commun" aria-label="Commun">
+        <h3>⚪ Commun</h3>
+        <div class="item"><div class="left">Block</div><div class="right"><span class="yellow">$ 1/s</span><span class="green">CUSTA $ 10</span></div></div>
+        <div class="item"><div class="left">Strong Block</div><div class="right"><span class="yellow">$ 2/s</span><span class="green">CUSTA $ 15</span></div></div>
+        <div class="item"><div class="left">Broken Block</div><div class="right"><span class="yellow">$ 3/s</span><span class="green">CUSTA $ 50</span></div></div>
+        <div class="item"><div class="left">Mud Block</div><div class="right"><span class="yellow">$ 5/s</span><span class="green">CUSTA $ 100</span></div></div>
+        <div class="item"><div class="left">Yang Block</div><div class="right"><span class="yellow">$ 6/s</span><span class="green">CUSTA $ 150</span></div></div>
+      </article>
+
+      <!-- UNCOMMUN -->
+      <article class="card Uncommun" aria-label="Uncommun">
+        <h3>🟢 Uncommun</h3>
+        <div class="item"><div class="left">Silver Block</div><div class="right"><span class="yellow">$ 12/s</span><span class="green">CUSTA $ 250</span></div></div>
+        <div class="item"><div class="left">Glass Block</div><div class="right"><span class="yellow">$ 15/s</span><span class="green">CUSTA $ 300</span></div></div>
+        <div class="item"><div class="left">Small Block</div><div class="right"><span class="yellow">$ 18/s</span><span class="green">CUSTA $ 350</span></div></div>
+        <div class="item"><div class="left">Tall Block</div><div class="right"><span class="yellow">$ 20/s</span><span class="green">CUSTA $ 400</span></div></div>
+        <div class="item"><div class="left">Burning</div><div class="right"><span class="yellow">$ 23/s</span><span class="green">CUSTA $ 450</span></div></div>
+        <div class="item"><div class="left">Sun Block</div><div class="right"><span class="yellow">$ 12/s</span><span class="green">CUSTA $ 250</span></div></div>
+      </article>
+
+      <!-- RARE -->
+      <article class="card Rare" aria-label="Rare">
+        <h3>🔵 Rare</h3>
+        <div class="item"><div class="left">Golden Block</div><div class="right"><span class="yellow">$ 50/s</span><span class="green">CUSTA $ 1K</span></div></div>
+        <div class="item"><div class="left">Tiny Block</div><div class="right"><span class="yellow">$ 75/s</span><span class="green">CUSTA $ 1.5K</span></div></div>
+        <div class="item"><div class="left">Large Block</div><div class="right"><span class="yellow">$ 100/s</span><span class="green">CUSTA $ 2.5K</span></div></div>
+        <div class="item"><div class="left">Obsidian Block</div><div class="right"><span class="yellow">$ 150/s</span><span class="green">CUSTA $ 5K</span></div></div>
+        <div class="item"><div class="left">Sword Block</div><div class="right"><span class="yellow">$ 200/s</span><span class="green">CUSTA $ 7.5K</span></div></div>
+      </article>
+
+      <!-- EPIC -->
+      <article class="card Epic" aria-label="Epic">
+        <h3>🟣 Epic</h3>
+        <div class="item"><div class="left">Diamond Block</div><div class="right"><span class="yellow">$ 250/s</span><span class="green">CUSTA $ 25K</span></div></div>
+        <div class="item"><div class="left">Flat Block</div><div class="right"><span class="yellow">$ 300/s</span><span class="green">CUSTA $ 35K</span></div></div>
+        <div class="item"><div class="left">Night Block</div><div class="right"><span class="yellow">$ 375/s</span><span class="green">CUSTA $ 50K</span></div></div>
+        <div class="item"><div class="left">Heavy Block</div><div class="right"><span class="yellow">$ 400/s</span><span class="green">CUSTA $ 85K</span></div></div>
+        <div class="item"><div class="left">Light Block</div><div class="right"><span class="yellow">$ 850/s</span><span class="green">CUSTA $ 250K</span></div></div>
+      </article>
+
+      <!-- LEGENDARY -->
+      <article class="card Legendary" aria-label="Legendary">
+        <h3>🟠 Legendary</h3>
+        <div class="item"><div class="left">Rainbow Block</div><div class="right"><span class="yellow">$ 1K/s</span><span class="green">CUSTA $ 300K</span></div></div>
+        <div class="item"><div class="left">Love Block</div><div class="right"><span class="yellow">$ 1.25K/s</span><span class="green">CUSTA $ 450K</span></div></div>
+        <div class="item"><div class="left">Ancestral Block</div><div class="right"><span class="yellow">$ 1.5K/s</span><span class="green">CUSTA $ 600K</span></div></div>
+        <div class="item"><div class="left">Crystal Block</div><div class="right"><span class="yellow">$ 1.75K/s</span><span class="green">CUSTA $ 750K</span></div></div>
+        <div class="item"><div class="left">Amber Block</div><div class="right"><span class="yellow">$ 2K/s</span><span class="green">CUSTA $ 850K</span></div></div>
+      </article>
+
+      <!-- MYTHIC -->
+      <article class="card Mythic" aria-label="Mythic">
+        <h3>🔴 Mythic</h3>
+        <div class="item"><div class="left">Clock Block</div><div class="right"><span class="yellow">$ 3.5K/s</span><span class="green">CUSTA $ 1M</span></div></div>
+        <div class="item"><div class="left">Abyssal Block</div><div class="right"><span class="yellow">$ 5K/s</span><span class="green">CUSTA $ 1.3M</span></div></div>
+        <div class="item"><div class="left">Money Block</div><div class="right"><span class="yellow">$ 8K/s</span><span class="green">CUSTA $ 1.7M</span></div></div>
+        <div class="item"><div class="left">Angel Block</div><div class="right"><span class="yellow">$ 10.5K/s</span><span class="green">CUSTA $ 2M</span></div></div>
+        <div class="item"><div class="left">Eclipse Block</div><div class="right"><span class="yellow">$ 11.5K/s</span><span class="green">CUSTA $ 2.1M</span></div></div>
+        <div class="item"><div class="left">BlackHole Block</div><div class="right"><span class="yellow">$ 11.5K/s</span><span class="green">CUSTA $ 2.1M</span></div></div>
+      </article>
+
+      <!-- BLOCKY -->
+      <article class="card Blocky" aria-label="Blocky">
+        <h3>🧊 Blocky</h3>
+        <div class="item"><div class="left">Void Block</div><div class="right"><span class="yellow">$ 50K/s</span><span class="green">CUSTA $ 5M</span></div></div>
+        <div class="item"><div class="left">Glitch Block</div><div class="right"><span class="yellow">$ 75K/s</span><span class="green">CUSTA $ 7.5M</span></div></div>
+      </article>
+
+      <!-- SECRET -->
+      <article class="card Secret" aria-label="Secret">
+        <h3>⚫ Secret</h3>
+        <div class="item"><div class="left">Universal Block</div><div class="right"><span class="yellow">$ 75M/s</span><span class="green">CUSTA $ 250B</span></div></div>
+      </article>
+
+      <!-- ADMIN -->
+      <article class="card Admin" aria-label="Admin">
+        <h3>🟥 ADMIN</h3>
+        <div class="item"><div class="left">Troll Face</div><div class="right"><span class="yellow">$ 350M/s</span><span class="green">CUSTA $ 250B</span></div></div>
+        <div class="item"><div class="left">AdminCube</div><div class="right"><span class="yellow">$ 950M/s</span><span class="green">CUSTA $ 500B</span></div></div>
+        <div class="item"><div class="left">Admin Lucky Block</div><div class="right"><span class="yellow">PODER: pode vir blocos de ADMIN</span><span class="green">CUSTA $ 250B</span></div></div>
+      </article>
+
+    </div>
+
+    <small class="note">Os valores na cor amarela, significam qual o valor que este item lhe dará, já os em verde, quanto ele custa, para ser obtido.</small>
+  </section>
+
+  <footer style="margin-top:26px">
+    <small>© Ncox Studio — Block Rain • Desenvolvido por Victor / EDMN</small>
+  </footer>
+
+<script>
+  // ===== Relógios (funcionando com timezones) =====
+  function updateAllClocks() {
+    const now = new Date();
+    // Brasília (user timezone given earlier)
+    document.getElementById('clock-br').textContent = '🇧🇷 Brasília — ' + new Date().toLocaleTimeString('pt-BR', {timeZone:'America/Sao_Paulo'});
+    // New York (EUA)
+    document.getElementById('clock-us').textContent = '🇺🇸 EUA (New York) — ' + new Date().toLocaleTimeString('en-US', {timeZone:'America/New_York'});
+    // Lisbon (Portugal)
+    document.getElementById('clock-pt').textContent = '🇵🇹 Portugal (Lisboa) — ' + new Date().toLocaleTimeString('pt-PT', {timeZone:'Europe/Lisbon'});
+  }
+  setInterval(updateAllClocks,1000);
+  updateAllClocks();
+
+  // ===== Toggle quadro de blocos =====
+  function toggleBlockArea(){
+    const area = document.getElementById('blockArea');
+    const isShown = area.style.display === 'block';
+    area.style.display = isShown ? 'none' : 'block';
+    area.setAttribute('aria-hidden', isShown ? 'true' : 'false');
+    // scroll to area when opening
+    if(!isShown){
+      setTimeout(()=>{ area.scrollIntoView({behavior:'smooth', block:'center'}); },180);
+    }
+  }
+
+  // ===== Open new tab windows for the three site categories =====
+  // each opens a styled simple page with the requested message and links where appropriate
+  function openNewTab(kind){
+    // content varies by kind
+    let title='', bodyHTML='';
+    if(kind==='block'){
+      title='Block Rain — Indisponível';
+      bodyHTML = `
+        <div style="font-family:Orbitron,monospace;color:#00f0e0;text-align:center;padding:36px;background:#05060a;height:100vh">
+          <h1 style="margin-top:20px;font-size:36px;text-shadow:0 0 20px rgba(0,240,224,0.18)">🚫 Jogo Indisponível</h1>
+          <p style="color:#ddd;margin-top:10px;font-size:18px">O Block Rain ainda está em desenvolvimento. Volte mais tarde — estamos preparando a versão completa.</p>
+          <p style="margin-top:14px"><a id="backBtn" style="display:inline-block;padding:12px 18px;border-radius:10px;background:linear-gradient(90deg,#00f0e0,#0077ff);color:#000;font-weight:800;text-decoration:none" href="javascript:window.close();">Fechar esta aba</a></p>
+        </div>`;
+    } else if(kind==='ncox'){
+      title='Ncox Studio';
+      bodyHTML = `
+        <div style="font-family:Orbitron,monospace;color:#00f0e0;text-align:center;padding:36px;background:#03060d;height:100vh">
+          <h1 style="margin-top:20px;font-size:34px;text-shadow:0 0 20px rgba(0,240,224,0.18)">🏗️ Ncox Studio</h1>
+          <p style="color:#ddd;margin-top:12px;font-size:16px">Grupo Roblox oficial e hub criativo do Block Rain. Entre no grupo para novidades e testes.</p>
+          <p style="margin-top:18px"><a style="display:inline-block;padding:12px 18px;border-radius:10px;background:linear-gradient(90deg,#00f0e0,#0077ff);color:#000;font-weight:800;text-decoration:none" href="https://www.roblox.com/pt/communities/35989029/Ncox-Studio#!/about" target="_blank">Abrir grupo Roblox (Ncox Studio)</a></p>
+          <p style="color:#bbb;margin-top:8px;font-size:13px">Obs: esta é uma aba informativa. Use o botão acima para abrir o grupo no Roblox.</p>
+        </div>`;
+    } else if(kind==='discord'){
+      title='Discord — Ncox Studio';
+      bodyHTML = `
+        <div style="font-family:Orbitron,monospace;color:#00f0e0;text-align:center;padding:36px;background:#02050a;height:100vh">
+          <h1 style="margin-top:20px;font-size:34px;text-shadow:0 0 20px rgba(0,240,224,0.18)">💬 Discord Oficial</h1>
+          <p style="color:#ddd;margin-top:12px;font-size:16px">Converse com jogadores, envie feedback e veja atualizações do Block Rain.</p>
+          <p style="margin-top:18px"><a style="display:inline-block;padding:12px 18px;border-radius:10px;background:linear-gradient(90deg,#00f0e0,#0077ff);color:#000;font-weight:800;text-decoration:none" href="https://discord.gg/SQAXrb6j" target="_blank">Entrar no Discord</a></p>
+          <p style="color:#bbb;margin-top:8px;font-size:13px">Esta aba abre informações e o link oficial — nem todo link abre automaticamente por segurança do navegador.</p>
+        </div>`;
+    } else {
+      title='Info';
+      bodyHTML='<p>Info</p>';
+    }
+
+    // open new tab and write the styled content (safe simple page)
+    const newWin = window.open('', '_blank');
+    if(!newWin){
+      alert('O navegador bloqueou a abertura da nova aba. Permita pop-ups ou clique manualmente.');
+      return;
+    }
+    // write a minimal document with inline styles and the generated bodyHTML
+    newWin.document.write(`
+      <!doctype html>
+      <html lang="pt-BR">
+      <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <title>${title}</title>
+      </head>
+      <body style="margin:0;background:#010214;color:#fff;font-family:Orbitron,monospace;">
+        ${bodyHTML}
+      </body>
+      </html>
+    `);
+    newWin.document.close();
+  }
+
+  // accessibility: close block area on ESC
+  document.addEventListener('keydown', function(e){
+    if(e.key==='Escape'){
+      const a=document.getElementById('blockArea');
+      if(a && a.style.display==='block') toggleBlockArea();
+    }
+  });
+
+</script>
+</body>
+</html>
